@@ -5,7 +5,8 @@
 //
 // - <repo> in the template is replaced by the absolute path of the repo.
 // - A key that already exists is kept (objects are merged deeper). Only missing keys are added.
-// - hooks: an entry is appended only if no entry of the same event has the same command.
+// - hooks: an entry is appended only if, for the same event and matcher, a hook already runs the
+//   same program (matched on the program's file name, whatever the guard, quoting or path prefix).
 // - The target is backed up first (<target>.backup-<timestamp>). A missing target is created.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -40,6 +41,16 @@ const kept = [];
 
 const commandsOf = (entry) => ((entry && entry.hooks) || []).map((h) => h.command);
 
+// File names of the path-like words of a command: '[ -x "$HOME/.x/cc-status" ] && "$HOME/.x/cc-status" || true' -> {cc-status}
+const programsOf = (command) => new Set(
+  String(command || '').split(/[\s"'`;&|()[\]]+/).filter((w) => w.includes('/')).map((w) => path.basename(w)).filter(Boolean),
+);
+const sameHook = (a, b) => {
+  if (a === b) return true;
+  const pa = programsOf(a);
+  return [...programsOf(b)].some((p) => pa.has(p));
+};
+
 const mergeHooks = (dst, src) => {
   for (const [event, entries] of Object.entries(src)) {
     if (!Array.isArray(dst[event])) {
@@ -48,12 +59,14 @@ const mergeHooks = (dst, src) => {
       added.push(`hooks.${event} (${entries.length} entry)`);
       continue;
     }
-    const known = new Set(dst[event].flatMap(commandsOf));
+    const known = dst[event].flatMap((e) => commandsOf(e).map((command) => ({ matcher: (e && e.matcher) || '', command })));
     for (const entry of entries) {
       const cmds = commandsOf(entry);
-      if (cmds.length && cmds.every((c) => known.has(c))) continue;
+      const matcher = (entry && entry.matcher) || '';
+      const has = (c) => known.some((k) => k.matcher === matcher && sameHook(k.command, c));
+      if (cmds.length && cmds.every(has)) continue;
       dst[event].push(entry);
-      cmds.forEach((c) => known.add(c));
+      cmds.forEach((command) => known.push({ matcher, command }));
       added.push(`hooks.${event}: ${cmds.join(' ; ')}`);
     }
   }
