@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# tdd — freezes the tests written in the red step, so the implementation can't change them unnoticed.
+#
+#   tdd lock    record every test file of the current worktree with its content hash
+#   tdd check   fail if a test file was added, changed or removed since `tdd lock`
+#   tdd --help  print this usage (also with -h or no argument)
+#
+# The lock lives in the worktree's git directory, outside the working tree.
+# Test files: *.test.* / *.spec.*, and anything under __tests__/ or __mocks__/.
+set -euo pipefail
+
+die() { echo "tdd: $*" >&2; exit 1; }
+usage() { awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"; }
+
+case "${1:-}" in -h|--help|"") usage; exit 0 ;; esac
+
+top=$(git rev-parse --show-toplevel 2>/dev/null) || die "pas dans un dépôt git"
+lock="$(git rev-parse --absolute-git-dir)/tdd-lock"
+
+# "<hash> <path>" for every test file present in the worktree, tracked or not (ignored files excluded)
+snapshot() {
+  local files
+  files=$(cd "$top" && git ls-files --cached --others --exclude-standard \
+    | grep -E '(\.(test|spec)\.[cm]?[jt]sx?$|/__tests__/|/__mocks__/)' \
+    | while IFS= read -r f; do [ -f "$top/$f" ] && printf '%s\n' "$f"; done || true)
+  [ -n "$files" ] || return 0
+  paste -d' ' <(cd "$top" && git hash-object --stdin-paths <<<"$files") <(printf '%s\n' "$files") | sort -k2
+}
+
+case "${1:-}" in
+  lock)
+    snapshot > "$lock"
+    echo "tdd: $(wc -l < "$lock" | tr -d ' ') fichiers de test figés"
+    ;;
+  check)
+    [ -f "$lock" ] || die "aucun verrou : lance « tdd lock » après l'étape rouge"
+    report=$(snapshot | awk '
+      FILENAME == ARGV[1] { h = $1; $1 = ""; sub(/^ /, ""); locked[$0] = h; next }
+      { h = $1; $1 = ""; sub(/^ /, ""); seen[$0] = 1
+        if (!($0 in locked)) print "ajouté   " $0
+        else if (locked[$0] != h) print "modifié  " $0 }
+      END { for (p in locked) if (!(p in seen)) print "supprimé " p }
+    ' "$lock" -)
+    if [ -z "$report" ]; then echo "tdd: aucun fichier de test touché depuis « tdd lock »"; exit 0; fi
+    echo "tdd: des fichiers de test ont changé depuis « tdd lock » :"
+    printf '%s\n' "$report" | sort -k2 | sed 's/^/  /'
+    exit 1
+    ;;
+  *) usage; exit 1 ;;
+esac

@@ -1,0 +1,12 @@
+{
+  "name": "Soft diff",
+  "base": "dark",
+  "overrides": {
+    "diffAdded": "#1f3a2a",
+    "diffRemoved": "#3b2226",
+    "diffAddedDimmed": "#1a2a20",
+    "diffRemovedDimmed": "#2a1d20",
+    "diffAddedWord": "#2f7a48",
+    "diffRemovedWord": "#8a3a42"
+  }
+}

@@ -1,0 +1,91 @@
+#!/usr/bin/env node
+// merge-settings — merges brain/settings.json into a Claude Code settings file, without overwriting.
+//
+//   merge-settings <repo> [settings path]     default settings path: ~/.claude/settings.json
+//
+// - <repo> in the template is replaced by the absolute path of the repo.
+// - A key that already exists is kept (objects are merged deeper). Only missing keys are added.
+// - hooks: an entry is appended only if no entry of the same event has the same command.
+// - The target is backed up first (<target>.backup-<timestamp>). A missing target is created.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const [repoArg, targetArg] = process.argv.slice(2);
+if (!repoArg || repoArg === '-h' || repoArg === '--help') {
+  console.error('usage: merge-settings <repo> [settings path]');
+  process.exit(repoArg ? 0 : 1);
+}
+
+const repo = path.resolve(repoArg);
+const target = path.resolve(targetArg || path.join(os.homedir(), '.claude', 'settings.json'));
+const templatePath = path.join(repo, 'brain', 'settings.json');
+
+const die = (msg) => { console.error(`merge-settings: ${msg}`); process.exit(1); };
+const readJson = (file) => {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); }
+  catch (e) { return die(`cannot read ${file}: ${e.message}`); }
+};
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+if (!fs.existsSync(templatePath)) die(`${templatePath} not found`);
+const template = JSON.parse(fs.readFileSync(templatePath, 'utf8').split('<repo>').join(repo));
+
+const existed = fs.existsSync(target);
+const current = existed ? readJson(target) : {};
+if (!isObject(current)) die(`${target} is not a JSON object`);
+
+const added = [];
+const kept = [];
+
+const commandsOf = (entry) => ((entry && entry.hooks) || []).map((h) => h.command);
+
+const mergeHooks = (dst, src) => {
+  for (const [event, entries] of Object.entries(src)) {
+    if (!Array.isArray(dst[event])) {
+      if (event in dst) { kept.push(`hooks.${event}`); continue; }
+      dst[event] = entries;
+      added.push(`hooks.${event} (${entries.length} entry)`);
+      continue;
+    }
+    const known = new Set(dst[event].flatMap(commandsOf));
+    for (const entry of entries) {
+      const cmds = commandsOf(entry);
+      if (cmds.length && cmds.every((c) => known.has(c))) continue;
+      dst[event].push(entry);
+      cmds.forEach((c) => known.add(c));
+      added.push(`hooks.${event}: ${cmds.join(' ; ')}`);
+    }
+  }
+};
+
+const merge = (dst, src, prefix) => {
+  for (const [key, value] of Object.entries(src)) {
+    const where = prefix + key;
+    if (!(key in dst)) { dst[key] = value; added.push(where); continue; }
+    if (where === 'hooks' && isObject(dst[key]) && isObject(value)) { mergeHooks(dst[key], value); continue; }
+    if (isObject(dst[key]) && isObject(value)) { merge(dst[key], value, `${where}.`); continue; }
+    if (JSON.stringify(dst[key]) !== JSON.stringify(value)) kept.push(where);
+  }
+};
+
+merge(current, template, '');
+
+if (!added.length) {
+  console.log(`Nothing to add: ${target} already has everything.`);
+} else {
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  if (existed) {
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '').replace('T', '-');
+    const backup = `${target}.backup-${stamp}`;
+    fs.copyFileSync(target, backup);
+    console.log(`Backup: ${backup}`);
+  }
+  fs.writeFileSync(target, JSON.stringify(current, null, 2) + '\n');
+  console.log(`Added to ${target}:`);
+  added.forEach((a) => console.log(`  + ${a}`));
+}
+if (kept.length) {
+  console.log('Kept (already set with another value):');
+  kept.forEach((k) => console.log(`  = ${k}`));
+}

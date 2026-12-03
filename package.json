@@ -1,0 +1,46 @@
+{
+    "name": "aidesk",
+    "version": "0.1.0",
+    "private": true,
+    "description": "Local desk for Claude Code sessions, Jira features and artifacts.",
+    "type": "module",
+    "engines": {
+        "node": ">=22.11"
+    },
+    "scripts": {
+        "dev": "tsx watch --clear-screen=false --ignore 'src/web/**' src/server/index.ts",
+        "start": "vite build && NODE_ENV=production tsx src/server/index.ts",
+        "build": "vite build",
+        "mcp": "tsx src/mcp/index.ts",
+        "check:type": "tsc -p tsconfig.json && tsc -p tsconfig.web.json",
+        "test": "node --import tsx --test \"src/**/*.test.ts\""
+    },
+    "dependencies": {
+        "@anthropic-ai/claude-agent-sdk": "0.3.299",
+        "@hono/node-server": "2.1.5",
+        "@modelcontextprotocol/sdk": "1.32.1",
+        "hono": "4.13.13",
+        "tsx": "4.23.15",
+        "ws": "8.22.0",
+        "zod": "4.6.7"
+    },
+    "devDependencies": {
+        "@tanstack/react-query": "5.104.2",
+        "@types/node": "22.20.5",
+        "@types/react": "18.3.31",
+        "@types/react-dom": "18.3.7",
+        "@types/ws": "8.18.2",
+        "@vitejs/plugin-react": "4.7.0",
+        "lucide-react": "1.57.0",
+        "react": "18.3.1",
+        "react-dom": "18.3.1",
+        "react-markdown": "10.1.0",
+        "react-router-dom": "7.18.4",
+        "remark-gfm": "4.0.1",
+        "typescript": "6.0.3",
+        "vite": "6.4.4"
+    },
+    "optionalDependencies": {
+        "mcp-jira": "file:../mcp-jira"
+    }
+}

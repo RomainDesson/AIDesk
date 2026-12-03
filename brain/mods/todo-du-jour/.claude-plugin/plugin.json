@@ -1,0 +1,6 @@
+{
+  "name": "todo-du-jour",
+  "version": "0.1.0",
+  "description": "Panneau qui affiche les tâches de la note Obsidian du jour, mis à jour quand la note change",
+  "types": "./types/index.d.ts"
+}

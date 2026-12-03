@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.tmp
+*.log
+.DS_Store
+
+# Local secrets and state (the app keeps its data in ~/.hive-desk, never here)
+.env
+.env.*
+.hive-desk/
+token.json
+
+# Editors
+.vscode/
+.idea/

@@ -1,0 +1,419 @@
+/* ─── Chat layout ────────────────────────────────────────────────────── */
+
+.chat {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+
+.chat__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+}
+
+.chat__title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    flex: 1 1 240px;
+}
+
+.chat__meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.chat__chip {
+    text-decoration: none;
+}
+
+.chat__scroll {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+}
+
+.chat__column {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.chat__column--footer {
+    padding-top: 10px;
+    padding-bottom: 16px;
+    gap: 10px;
+}
+
+.chat__footer {
+    background: var(--bg);
+}
+
+.chat__empty {
+    text-align: center;
+    padding: 12vh 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* ─── Messages ───────────────────────────────────────────────────────── */
+
+.thread {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* What you sent, echoed after the prompt like a shell line. */
+.msg-user {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 1ch;
+    background: var(--surface-2);
+    padding: 6px 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.msg-user::before {
+    content: '❯';
+    color: var(--accent);
+    font-weight: 700;
+}
+
+/* Worker events the dispatcher received: discreet, one line each. */
+.msg-events {
+    display: flex;
+    flex-direction: column;
+    font-size: 12px;
+    color: var(--text-faint);
+    min-width: 0;
+}
+
+.msg-events__line {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.msg-assistant {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.msg-streaming {
+    opacity: 0.92;
+}
+
+.msg-result {
+    font-size: 12px;
+    color: var(--text-faint);
+    align-self: flex-start;
+}
+
+.history {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.history__divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-faint);
+    font-size: 12px;
+}
+
+.history__divider::before,
+.history__divider::after {
+    content: '';
+    flex: 1;
+    border-top: 1px dashed var(--border-strong);
+}
+
+/* ─── Tool uses ──────────────────────────────────────────────────────── */
+
+.tool {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-size: 13px;
+    min-width: 0;
+}
+
+.tool--error {
+    border-color: var(--danger);
+}
+
+.tool--thinking {
+    background: transparent;
+    border-style: dashed;
+}
+
+.tool__row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    padding: 5px 10px;
+    background: none;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    min-width: 0;
+}
+
+.tool__row:hover {
+    background: var(--surface-hover);
+}
+
+.tool__chevron {
+    flex-shrink: 0;
+    color: var(--text-faint);
+    transition: transform 120ms;
+}
+
+.tool__row[aria-expanded='true'] .tool__chevron,
+.rotate-90 {
+    transform: rotate(90deg);
+}
+
+.tool__name {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.tool__detail {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+.tool__status {
+    flex-shrink: 0;
+    line-height: 1;
+}
+
+.tool__status--done {
+    color: var(--done);
+}
+
+.tool__status--error {
+    color: var(--danger);
+}
+
+.tool__body {
+    border-top: 1px solid var(--border);
+    padding: 8px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.tool__section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-faint);
+    font-weight: 600;
+}
+
+.tool__pre {
+    margin: 0;
+    max-height: 320px;
+    overflow: auto;
+    background: var(--code-bg);
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.tool__pre--error {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.tool__thinking {
+    white-space: pre-wrap;
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.subagent {
+    border-left: 2px solid var(--border-strong);
+    padding-left: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+}
+
+.subagent__body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+/* ─── Permission prompt ──────────────────────────────────────────────── */
+
+.permission {
+    border: 1px solid var(--warning);
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: var(--shadow);
+    max-height: 50vh;
+    overflow-y: auto;
+}
+
+.permission__title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 620;
+    color: var(--warning);
+}
+
+.permission__title .mono {
+    color: var(--text);
+}
+
+.permission__plan {
+    max-height: 32vh;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+}
+
+.question {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.question__legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    padding: 0 4px;
+}
+
+.question__option {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.question__option > input[type='radio'],
+.question__option > input[type='checkbox'] {
+    margin-top: 4px;
+}
+
+.question__label {
+    font-weight: 540;
+}
+
+.question__description {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* ─── Composer ───────────────────────────────────────────────────────── */
+
+.composer {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 6px 6px 6px 10px;
+    box-shadow: var(--shadow);
+}
+
+/* Lines up with the textarea's first line. */
+.composer__prompt {
+    align-self: flex-start;
+    padding: 4px 0;
+    line-height: 1.5;
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.composer:focus-within {
+    border-color: var(--accent);
+}
+
+.composer--disabled {
+    opacity: 0.6;
+}
+
+.composer textarea {
+    flex: 1;
+    border: none;
+    outline: none;
+    resize: none;
+    background: transparent;
+    min-height: 24px;
+    max-height: 240px;
+    padding: 4px 0;
+    line-height: 1.5;
+}
+
+.composer__send {
+    padding: 6px 10px;
+}
+
+/* ─── Worker view ─────────────────────────────────────────────────────── */
+
+.worker-task {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    padding: 8px 12px;
+}
+
+.worker-task > summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.worker-task[open] > summary {
+    margin-bottom: 8px;
+}

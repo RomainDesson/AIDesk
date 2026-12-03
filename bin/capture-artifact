@@ -1,0 +1,6 @@
+#!/bin/sh
+# Claude Code PostToolUse hook (matcher "Artifact"): stores what you publish or list in ~/.hive-desk/artifacts.json.
+# Always exits 0 so it can never block a session.
+DIR="$(cd "$(dirname "$0")/.." && pwd)"
+"$DIR/node_modules/.bin/tsx" "$DIR/src/hooks/capture-artifact.ts" 2>/dev/null
+exit 0
