@@ -61,7 +61,7 @@ Personal use: skip this step. AIDesk installs and runs without `mcp-jira`: `npm 
 
 ## 5. Install the brain
 
-The brain is the shared Claude Code setup in `brain/`: rules, the `test-writer` agent, the `walkthrough` skill, the `tdd` command, the status line, a theme, a settings template and the `todo-du-jour` mod. Workers are Claude Code sessions: they rely on it. `brain/README.md` lists every file.
+The brain is the shared Claude Code setup in `brain/`: rules, the `test-writer` agent, the `walkthrough` and `orchestrate` skills, the `tdd` command, the status line, a theme, a settings template and the `todo-du-jour` mod. Workers are Claude Code sessions: they rely on it. `brain/README.md` lists every file.
 
 Files are linked, not copied: a rule changed in the repo changes on every machine that pulls it. If the repo moves, redo the links.
 
@@ -83,6 +83,7 @@ Files are linked, not copied: a rule changed in the repo changes on every machin
     |---|---|
     | `~/.claude/agents/test-writer.md` | `<repo>/brain/agents/test-writer.md` |
     | `~/.claude/skills/walkthrough` | `<repo>/brain/skills/walkthrough` |
+    | `~/.claude/skills/orchestrate` | `<repo>/brain/skills/orchestrate` |
     | `~/.claude/statusline.sh` | `<repo>/brain/statusline.sh` |
     | `~/.claude/themes/soft-diff.json` | `<repo>/brain/themes/soft-diff.json` |
     | `<bin dir>/tdd` | `<repo>/brain/bin/tdd` |
@@ -94,6 +95,7 @@ Files are linked, not copied: a rule changed in the repo changes on every machin
     mkdir -p ~/.claude/agents ~/.claude/skills ~/.claude/themes "<bin dir>"
     ln -sfn "<repo>/brain/agents/test-writer.md" ~/.claude/agents/test-writer.md
     ln -sfn "<repo>/brain/skills/walkthrough" ~/.claude/skills/walkthrough
+    ln -sfn "<repo>/brain/skills/orchestrate" ~/.claude/skills/orchestrate
     ln -sfn "<repo>/brain/statusline.sh" ~/.claude/statusline.sh
     ln -sfn "<repo>/brain/themes/soft-diff.json" ~/.claude/themes/soft-diff.json
     ln -sfn "<repo>/brain/bin/tdd" "<bin dir>/tdd"
