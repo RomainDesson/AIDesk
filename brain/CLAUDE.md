@@ -194,6 +194,8 @@ Why: the user must keep knowing their own codebase. Deciding the "how" before th
 - End every PR description with one line saying it was co-generated with Claude, on every project, even when a skill or template doesn't ask for it. Claude Code's own attribution line is that line: don't add a second one.
 - Don't add new sections to PR descriptions (e.g. "Decisions"). If a decision matters to reviewers, say it in one sentence in the existing description.
 - Shipping goes through Claude Code's built-in `/ship`, typed by the user: never invoke it yourself. Without an open PR it only reviews; its PR-watch flow needs the PR to exist first. Ask before applying a fix it suggests.
+- **Never resolve a review thread yourself**, even when Auto-fix says to: reply on the thread with what changed (or why not), then leave it open for the reviewer or the user.
+- **Be critical of review comments.** Many come from an AI reviewer. Before acting on one, judge it yourself: a concrete problem the diff causes, or a far-fetched hypothetical? Recommend skipping the hypothetical ones, even under Auto-fix, and check any suggested code (globs, snippets) before applying it.
 
 ## Local processes
 
