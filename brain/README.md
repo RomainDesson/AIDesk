@@ -7,6 +7,7 @@ The shared Claude Code setup. `INSTALL.md` (step 5) links these files into `~/.c
 | `CLAUDE.md` | imported by `~/.claude/CLAUDE.md` with `@<repo>/brain/CLAUDE.md` | General rules: conventions, TDD workflow, decisions, short explanations |
 | `agents/test-writer.md` | `~/.claude/agents/test-writer.md` | The agent that owns the tests |
 | `skills/walkthrough/` | `~/.claude/skills/walkthrough` | Explains the branch diff by decision, before a PR |
+| `skills/orchestrate/` | `~/.claude/skills/orchestrate` | Runs a session as an orchestrator of sub-sessions. Reads an `Orchestration` profile from the local rules (tracker, autonomy, kind of work, Git flow), so each machine keeps its own habits |
 | `bin/tdd` | a folder on the PATH (`<bin dir>/tdd`) | Freezes the tests after the red step |
 | `bin/merge-settings` | run from the repo, not linked | Merges `settings.json` into `~/.claude/settings.json` without overwriting (`node brain/bin/merge-settings <repo>`) |
 | `statusline.sh` | `~/.claude/statusline.sh` | Status line (needs `jq`) |
